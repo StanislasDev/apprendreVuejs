@@ -1,5 +1,5 @@
 <script setup>
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 
 const newTodo = ref('');
 const hideCompleted = ref(false); // Variable pour contrôler l'affichage des tâches terminées
@@ -18,14 +18,18 @@ const addTodo = () => { // Fonction pour ajouter une nouvelle tâche
   newTodo.value = '' // Nettoie le champ de saisie après l'ajout
 }
 
-  const sortedTodos = () => {
+  const sortedTodos = computed(() => {
     const sortedTodo = todos.value.toSorted((a, b) => a.completed > b.completed ? 1 : -1)
     
     if (hideCompleted.value === true) {
       return sortedTodo.filter(t => t.completed === false) // Filtre les tâches pour n'afficher que celles qui ne sont pas terminées
     }
     return sortedTodo;
-  }
+  })
+
+  const remainingTodos = computed(() => {
+    return todos.value.filter(t => t.completed === false).length // Calcule le nombre de tâches restantes
+  })
 
 </script>
 
@@ -39,7 +43,7 @@ const addTodo = () => { // Fonction pour ajouter une nouvelle tâche
   <div v-if="todos.length === 0">Vous n'avez pas de tâche à faire :(</div>
   <div v-else>
     <ul>
-      <li v-for="todo in sortedTodos()" :key="todo.date">
+      <li v-for="todo in sortedTodos" :key="todo.date">
         <label>
           <input type="checkbox" v-model="todo.completed">
           <span :class="{ completed: todo.completed }">{{ todo.title }}</span>
@@ -51,6 +55,7 @@ const addTodo = () => { // Fonction pour ajouter une nouvelle tâche
       <input type="checkbox" v-model="hideCompleted">
       <span> Masquer les tâches terminées</span>
     </label>
+    <p v-if="remainingTodos > 0">Nombre de tâches restantes: <strong>{{ remainingTodos }}</strong></p>
   </div>
 </template>
 
